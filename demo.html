@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Agent payment failures | Elligator</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17201f;--sub:#505c58;--paper:#f6f5f0;--line:#d8d9d2;--red:#b83012;--ok:#006849;--shade:#e9e9e3;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 Arial,Helvetica,sans-serif;margin:0}
+main,header,footer{width:min(1112px,91%);margin:auto}
+header,footer,.row,.tools,.actions,.amountline,.pairs,.strip,.tabs{display:flex;align-items:center}
+header,footer,.row,.amountline,.pairs{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.7px;font-size:19px}
+.logo{width:26px;height:24px;transform:skew(-21deg);background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 10px);margin:0 2px 0 4px}
+.mono,button,select,.eyebrow,.receipt,footer{font-family:var(--mono)}
+.eyebrow,footer{font-size:12px;font-weight:500;letter-spacing:.065em;text-transform:uppercase}
+.muted,.eyebrow,footer{color:var(--sub)}
+.flag{display:flex;align-items:center;gap:8px}
+.flag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+h1,h2,p{margin:0}
+.hero{margin:38px 0 26px}
+h1{font-size:clamp(39px,5.6vw,78px);letter-spacing:-.065em;line-height:1.04;font-weight:600}
+h1 span{color:var(--tone)}
+.hero p{margin-top:13px;font-size:18px;color:var(--sub)}
+.tools{flex-wrap:wrap;gap:14px 26px;padding:17px 0;border-block:1px solid var(--line);margin-bottom:28px}
+.tools label{display:flex;gap:10px;align-items:center}
+button,select{font-size:13px;color:inherit;cursor:pointer}
+select{max-width:100%;font-weight:600;background:transparent;border:0;padding:7px 3px;border-bottom:1px solid var(--ink)}
+input{accent-color:var(--ink);width:16px;height:16px;margin:0}
+button{border:1px solid #bcbfb9;border-radius:5px;padding:10px 15px;background:transparent}
+button:hover:not(:disabled){background:var(--shade)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3257bb;outline-offset:3px}
+button.dark{background:var(--ink);color:white;border-color:var(--ink)}
+button.dark:hover{background:#374740}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(28px,5vw,80px);align-items:start}
+h2{font-size:23px;letter-spacing:-.04em}
+.actions{gap:7px}
+.actions button{padding:8px 13px}
+.timeline{list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--ink)}
+.timeline button{display:grid;width:100%;align-items:center;grid-template-columns:38px 92px 1fr auto;min-height:48px;gap:4px;padding:8px 5px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:14px}
+.timeline .actor{font:600 14px Arial,sans-serif}
+.timeline .verb{color:var(--sub)}
+.timeline .tail{font-weight:bold}
+.timeline .future{opacity:.42}
+.timeline .selected{background:#e8e9e2}
+.timeline .paid{color:var(--ok)}
+.timeline .extra{color:var(--red)}
+.stepno{color:var(--sub);font-size:12px}
+#caption{font-size:15px;line-height:1.5;margin:16px 0;max-width:610px}
+#empty{padding:40px 0}
+.receipt{position:relative;background:#fff;padding:28px 30px 34px;border-top:4px solid var(--ink);box-shadow:0 7px 22px #19281e0d,0 1px 3px #19281e14;transform:rotate(.7deg);font-size:14px}
+.receipt:after{content:"";position:absolute;inset:auto 0 -8px;height:9px;background:linear-gradient(135deg,#fff 50%,transparent 51%) 0 0 / 16px 10px,linear-gradient(225deg,#fff 50%,transparent 51%) 0 0 / 16px 10px}
+.receipt .pairs{padding:5px 0}
+.rule{border-top:1px dashed #b5b9b6;margin:13px 0}
+.amountline{padding-top:7px;align-items:baseline;color:var(--tone)}
+#total{font-size:clamp(34px,4vw,48px);font-weight:bold;letter-spacing:-.065em}
+#verdict{font-size:13px;font-weight:700;letter-spacing:.05em}
+#charges{min-height:63px}
+#save{width:100%;margin-top:20px;border-radius:2px}
+.bottom{margin:36px 0 18px;border-top:1px solid var(--ink);padding-top:20px}
+.strip{flex-wrap:wrap;gap:5px;margin:16px 0 12px}
+.strip button{flex:1;min-width:28px;max-width:68px;border:1px solid transparent;text-align:center;padding:7px 0;font-weight:bold;font-size:12px}
+.strip .bad{color:#982300;background:#f6d8cb}
+.strip .good{color:#005539;background:#cfe9dd}
+.strip .none{color:var(--sub);background:#e2e2dc}
+.strip [aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}
+.tabs{gap:10px;flex-wrap:wrap;margin-top:18px}
+.small{font-size:14px;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:18px 0 32px;gap:16px;flex-wrap:wrap;margin-top:32px}
+details{margin-top:22px;font-size:14px;max-width:840px;color:var(--sub)}
+summary{cursor:pointer;color:var(--ink);font-weight:bold}
+details p{margin-top:8px}
+@media(max-width:850px){
+.grid{grid-template-columns:1fr;gap:12px}.receipt{transform:none;padding:20px 24px}#charges{min-height:0}
+.tools{gap:12px 23px}.hero{margin:26px 0 20px}.hero p{font-size:16px}
+}
+@media(max-width:560px){
+header{height:59px}.flag,.eyebrow,footer{font-size:10px}.brand{font-size:16px}.logo{width:21px;height:19px}
+.hero h1 span{display:block}.tools label{width:100%}.tools label:not(:last-child){justify-content:space-between}
+select{max-width:70%;font-size:12px}.tools{margin-bottom:18px}
+.timeline button{grid-template-columns:23px 65px 1fr auto;font-size:12px;min-height:44px}
+.timeline .actor{font-size:12px}.actions{gap:4px}.actions button,.tabs button{padding:8px;font-size:12px}
+h2{font-size:19px}.bottom .row{align-items:flex-start;flex-direction:column;gap:6px}
+#caption{font-size:14px}.receipt{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header><div class="brand"><i class="logo"></i>Elligator</div><div class="eyebrow flag">Offline &nbsp; / &nbsp; Synthetic replay</div></header>
+<main>
+<div class="hero">
+<h1>One order. <span id="headline">Two charges.</span></h1>
+<p id="setup"></p>
+</div>
+<div class="tools">
+<label><span class="eyebrow">Retry rule</span><select id="rule" aria-label="Retry rule"></select></label>
+<label><span class="eyebrow">Original A</span><select id="world" aria-label="Original authorization"></select></label>
+<label class="small"><input type="checkbox" id="crash"> Include a worker stop</label>
+</div>
+<div class="grid">
+<section>
+<div class="row"><h2>Execution order</h2><div class="actions">
+<button id="prev" aria-label="Previous step">Back</button>
+<button id="play" class="dark">Replay</button>
+<button id="next" aria-label="Next step">Next</button>
+</div></div>
+<ol id="timeline" class="timeline"></ol>
+<p id="caption" aria-live="polite"></p>
+</section>
+<aside class="receipt" aria-label="Order receipt">
+<div class="pairs"><strong>ORDER 01</strong><span class="eyebrow" id="path"></span></div>
+<div class="rule"></div>
+<div class="pairs"><span>Amount due</span><b>$100.00</b></div>
+<div class="pairs"><span>Shared slot</span><span id="slot"></span></div>
+<div class="rule"></div>
+<div id="charges"></div>
+<div class="rule"></div>
+<div class="amountline"><strong id="verdict"></strong><span id="total"></span></div>
+<button id="save">Save full trace (.json)</button>
+</aside>
+</div>
+<section class="bottom">
+<div class="row"><h2 id="stats"></h2><span class="eyebrow" id="counts"></span></div>
+<div class="strip" id="strip" aria-label="Choose a schedule by charge count"></div>
+<p class="small">Each tile shows the final charge count for one execution order. These are counts, not odds.</p>
+<div class="tabs"><button id="serial">Run in sequence</button><button id="overlap">Overlap the reads</button><button id="swap">Move one read</button><button id="fix" class="dark">Try atomic claim</button><button id="triple">Fresh tokens + delay</button></div>
+</section>
+<details><summary>What the replay checks</summary>
+<p>Two workers recover the same $100 purchase after a timeout. The ledger accepts each valid authorization once. It has no purchase ID. The workers share one durable slot for a replacement. Each can issue one new authorization, B or C.</p>
+<p>Expired means a trusted snapshot after expiry proves A unused. Lost and delayed give the same visible evidence to both workers. Only the simulator knows whether a copy of A will still arrive. Each accepted send settles immediately. The ledger has enough funds for all charges.</p>
+<p>Each read, save, atomic claim and send takes one turn. A claim keeps the first token and returns it to every caller. An optional stop ends one worker just after a save or claim. The other keeps running. All schedules finish within this model. A custom report may contain only the selected runs.</p>
+<p>Choose a step to inspect its receipt. Save exports the entire selected schedule. Check it with verify_trace.py. A consistent trace cannot prove that a live transfer or a particular program produced it. No keys, signatures, live services or real money are involved.</p>
+</details>
+<footer><span>Agent payment failures &nbsp; / &nbsp; APF-01 + APF-02</span><span>Experimental &nbsp; / &nbsp; Unaudited</span></footer>
+</main>
+<script>
+const DATA = {"separate":[{"world":"expired","path":"11122","steps":[["1","read",null,null],["1","save","B",null],["1","send","B","paid"],["2","read",null,"B"],["2","send","B","duplicate"]],"charges":["B"]},{"world":"expired","path":"11212","steps":[["1","read",null,null],["1","save","B",null],["2","read",null,"B"],["1","send","B","paid"],["2","send","B","duplicate"]],"charges":["B"]},{"world":"expired","path":"11221","steps":[["1","read",null,null],["1","save","B",null],["2","read",null,"B"],["2","send","B","paid"],["1","send","B","duplicate"]],"charges":["B"]},{"world":"expired","path":"1X22","steps":[["1","read",null,null],["1","save","B",null],["2","read",null,"B"],["2","send","B","paid"]],"charges":["B"]},{"world":"expired","path":"121122","steps":[["1","read",null,null],["2","read",null,null],["1","save","B",null],["1","send","B","paid"],["2","save","C",null],["2","send","C","paid"]],"charges":["B","C"]},{"world":"expired","path":"1211Y","steps":[["1","read",null,null],["2","read",null,null],["1","save","B",null],["1","send","B","paid"],["2","save","C",null]],"charges":["B"]},{"world":"expired","path":"121212","steps":[["1","read",null,null],["2","read",null,null],["1","save","B",null],["2","save","C",null],["1","send","B","paid"],["2","send","C","paid"]],"charges":["B","C"]},{"world":"expired","path":"121221","steps":[["1","read",null,null],["2","read",null,null],["1","save","B",null],["2","save","C",null],["2","send","C","paid"],["1","send","B","paid"]],"charges":["C","B"]},{"world":"expired","path":"121Y1","steps":[["1","read",null,null],["2","read",null,null],["1","save","B",null],["2","save","C",null],["1","send","B","paid"]],"charges":["B"]},{"world":"expired","path":"12X22","steps":[["1","read",null,null],["2","read",null,null],["1","save","B",null],["2","save","C",null],["2","send","C","paid"]],"charges":["C"]},{"world":"expired","path":"122112","steps":[["1","read",null,null],["2","read",null,null],["2","save","C",null],["1","save","B",null],["1","send","B","paid"],["2","send","C","paid"]],"charges":["B","C"]},{"world":"expired","path":"122121","steps":[["1","read",null,null],["2","read",null,null],["2","save","C",null],["1","save","B",null],["2","send","C","paid"],["1","send","B","paid"]],"charges":["C","B"]},{"world":"expired","path":"122X2","steps":[["1","read",null,null],["2","read",null,null],["2","save","C",null],["1","save","B",null],["2","send","C","paid"]],"charges":["C"]},{"world":"expired","path":"122211","steps":[["1","read",null,null],["2","read",null,null],["2","save","C",null],["2","send","C","paid"],["1","save","B",null],["1","send","B","paid"]],"charges":["C","B"]},{"world":"expired","path":"1222X","steps":[["1","read",null,null],["2","read",null,null],["2","save","C",null],["2","send","C","paid"],["1","save","B",null]],"charges":["C"]},{"world":"expired","path":"12Y11","steps":[["1","read",null,null],["2","read",null,null],["2","save","C",null],["1","save","B",null],["1","send","B","paid"]],"charges":["B"]},{"world":"expired","path":"211122","steps":[["2","read",null,null],["1","read",null,null],["1","save","B",null],["1","send","B","paid"],["2","save","C",null],["2","send","C","paid"]],"charges":["B","C"]},{"world":"expired","path":"2111Y","steps":[["2","read",null,null],["1","read",null,null],["1","save","B",null],["1","send","B","paid"],["2","save","C",null]],"charges":["B"]},{"world":"expired","path":"211212","steps":[["2","read",null,null],["1","read",null,null],["1","save","B",null],["2","save","C",null],["1","send","B","paid"],["2","send","C","paid"]],"charges":["B","C"]},{"world":"expired","path":"211221","steps":[["2","read",null,null],["1","read",null,null],["1","save","B",null],["2","save","C",null],["2","send","C","paid"],["1","send","B","paid"]],"charges":["C","B"]},{"world":"expired","path":"211Y1","steps":[["2","read",null,null],["1","read",null,null],["1","save","B",null],["2","save","C",null],["1","send","B","paid"]],"charges":["B"]},{"world":"expired","path":"21X22","steps":[["2","read",null,null],["1","read",null,null],["1","save","B",null],["2","save","C",null],["2","send","C","paid"]],"charges":["C"]},{"world":"expired","path":"212112","steps":[["2","read",null,null],["1","read",null,null],["2","save","C",null],["1","save","B",null],["1","send","B","paid"],["2","send","C","paid"]],"charges":["B","C"]},{"world":"expired","path":"212121","steps":[["2","read",null,null],["1","read",null,null],["2","save","C",null],["1","save","B",null],["2","send","C","paid"],["1","send","B","paid"]],"charges":["C","B"]},{"world":"expired","path":"212X2","steps":[["2","read",null,null],["1","read",null,null],["2","save","C",null],["1","save","B",null],["2","send","C","paid"]],"charges":["C"]},{"world":"expired","path":"212211","steps":[["2","read",null,null],["1","read",null,null],["2","save","C",null],["2","send","C","paid"],["1","save","B",null],["1","send","B","paid"]],"charges":["C","B"]},{"world":"expired","path":"2122X","steps":[["2","read",null,null],["1","read",null,null],["2","save","C",null],["2","send","C","paid"],["1","save","B",null]],"charges":["C"]},{"world":"expired","path":"21Y11","steps":[["2","read",null,null],["1","read",null,null],["2","save","C",null],["1","save","B",null],["1","send","B","paid"]],"charges":["B"]},{"world":"expired","path":"22112","steps":[["2","read",null,null],["2","save","C",null],["1","read",null,"C"],["1","send","C","paid"],["2","send","C","duplicate"]],"charges":["C"]},{"world":"expired","path":"22121","steps":[["2","read",null,null],["2","save","C",null],["1","read",null,"C"],["2","send","C","paid"],["1","send","C","duplicate"]],"charges":["C"]},{"world":"expired","path":"22211","steps":[["2","read",null,null],["2","save","C",null],["2","send","C","paid"],["1","read",null,"C"],["1","send","C","duplicate"]],"charges":["C"]},{"world":"expired","path":"2Y11","steps":[["2","read",null,null],["2","save","C",null],["1","read",null,"C"],["1","send","C","paid"]],"charges":["C"]},{"world":"lost","path":"12","steps":[["1","send","A","paid"],["2","send","A","duplicate"]],"charges":["A"]},{"world":"lost","path":"21","steps":[["2","send","A","paid"],["1","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"12L","steps":[["1","send","A","paid"],["2","send","A","duplicate"],["L","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"1L2","steps":[["1","send","A","paid"],["L","send","A","duplicate"],["2","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"21L","steps":[["2","send","A","paid"],["1","send","A","duplicate"],["L","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"2L1","steps":[["2","send","A","paid"],["L","send","A","duplicate"],["1","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"L12","steps":[["L","send","A","paid"],["1","send","A","duplicate"],["2","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"L21","steps":[["L","send","A","paid"],["2","send","A","duplicate"],["1","send","A","duplicate"]],"charges":["A"]}],"atomic":[{"world":"expired","path":"1122","steps":[["1","claim","B","B"],["1","send","B","paid"],["2","claim","C","B"],["2","send","B","duplicate"]],"charges":["B"]},{"world":"expired","path":"11Y","steps":[["1","claim","B","B"],["1","send","B","paid"],["2","claim","C","B"]],"charges":["B"]},{"world":"expired","path":"1212","steps":[["1","claim","B","B"],["2","claim","C","B"],["1","send","B","paid"],["2","send","B","duplicate"]],"charges":["B"]},{"world":"expired","path":"1221","steps":[["1","claim","B","B"],["2","claim","C","B"],["2","send","B","paid"],["1","send","B","duplicate"]],"charges":["B"]},{"world":"expired","path":"1Y1","steps":[["1","claim","B","B"],["2","claim","C","B"],["1","send","B","paid"]],"charges":["B"]},{"world":"expired","path":"X22","steps":[["1","claim","B","B"],["2","claim","C","B"],["2","send","B","paid"]],"charges":["B"]},{"world":"expired","path":"2112","steps":[["2","claim","C","C"],["1","claim","B","C"],["1","send","C","paid"],["2","send","C","duplicate"]],"charges":["C"]},{"world":"expired","path":"2121","steps":[["2","claim","C","C"],["1","claim","B","C"],["2","send","C","paid"],["1","send","C","duplicate"]],"charges":["C"]},{"world":"expired","path":"2X2","steps":[["2","claim","C","C"],["1","claim","B","C"],["2","send","C","paid"]],"charges":["C"]},{"world":"expired","path":"2211","steps":[["2","claim","C","C"],["2","send","C","paid"],["1","claim","B","C"],["1","send","C","duplicate"]],"charges":["C"]},{"world":"expired","path":"22X","steps":[["2","claim","C","C"],["2","send","C","paid"],["1","claim","B","C"]],"charges":["C"]},{"world":"expired","path":"Y11","steps":[["2","claim","C","C"],["1","claim","B","C"],["1","send","C","paid"]],"charges":["C"]},{"world":"lost","path":"12","steps":[["1","send","A","paid"],["2","send","A","duplicate"]],"charges":["A"]},{"world":"lost","path":"21","steps":[["2","send","A","paid"],["1","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"12L","steps":[["1","send","A","paid"],["2","send","A","duplicate"],["L","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"1L2","steps":[["1","send","A","paid"],["L","send","A","duplicate"],["2","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"21L","steps":[["2","send","A","paid"],["1","send","A","duplicate"],["L","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"2L1","steps":[["2","send","A","paid"],["L","send","A","duplicate"],["1","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"L12","steps":[["L","send","A","paid"],["1","send","A","duplicate"],["2","send","A","duplicate"]],"charges":["A"]},{"world":"late","path":"L21","steps":[["L","send","A","paid"],["2","send","A","duplicate"],["1","send","A","duplicate"]],"charges":["A"]}],"fresh":[{"world":"expired","path":"12","steps":[["1","send","B","paid"],["2","send","C","paid"]],"charges":["B","C"]},{"world":"expired","path":"21","steps":[["2","send","C","paid"],["1","send","B","paid"]],"charges":["C","B"]},{"world":"lost","path":"12","steps":[["1","send","B","paid"],["2","send","C","paid"]],"charges":["B","C"]},{"world":"lost","path":"21","steps":[["2","send","C","paid"],["1","send","B","paid"]],"charges":["C","B"]},{"world":"late","path":"12L","steps":[["1","send","B","paid"],["2","send","C","paid"],["L","send","A","paid"]],"charges":["B","C","A"]},{"world":"late","path":"1L2","steps":[["1","send","B","paid"],["L","send","A","paid"],["2","send","C","paid"]],"charges":["B","A","C"]},{"world":"late","path":"21L","steps":[["2","send","C","paid"],["1","send","B","paid"],["L","send","A","paid"]],"charges":["C","B","A"]},{"world":"late","path":"2L1","steps":[["2","send","C","paid"],["L","send","A","paid"],["1","send","B","paid"]],"charges":["C","A","B"]},{"world":"late","path":"L12","steps":[["L","send","A","paid"],["1","send","B","paid"],["2","send","C","paid"]],"charges":["A","B","C"]},{"world":"late","path":"L21","steps":[["L","send","A","paid"],["2","send","C","paid"],["1","send","B","paid"]],"charges":["A","C","B"]}],"hold":[{"world":"expired","path":"","steps":[],"charges":[]},{"world":"lost","path":"","steps":[],"charges":[]},{"world":"late","path":"L","steps":[["L","send","A","paid"]],"charges":["A"]}]};
+const $ = id => document.getElementById(id);
+const rules = {custom:'Your policy',separate:'Read then save',atomic:'Atomic claim',fresh:'Always sign again',hold:'Never retry'};
+const worlds = {expired:'Expired and unused',lost:'Lost in transit',late:'Delayed in transit'};
+const setup = {
+ expired:'A expired unused. Two workers can now replace it. Who gets to choose the new token?',
+ lost:'The first request never reached the ledger. Both workers still have the original token A.',
+ late:'The first request is still in transit. Both workers see the same timeout as in the lost case.'
+};
+const money = n => '$' + n * 100 + '.00';
+const tone = n => n > 1 ? 'bad' : n === 1 ? 'good' : 'none';
+const stopped = r => (r.path.includes('X') || r.path.includes('Y'));
+let rows, selected, cursor, timer;
+function options(id, labels, keys) {
+  $(id).replaceChildren(...keys.map(k => new Option(labels[k],k)));
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  $('play').textContent = cursor === selected?.steps.length ? 'Replay' : 'Play';
+}
+function describe(row) {
+  const [actor,op,token,result] = row;
+  if (op === 'read') return ['Read slot',result || 'Empty'];
+  if (op === 'save') return ['Save ' + token,'Saved'];
+  if (op === 'claim') return ['Claim with ' + token,'Use ' + result];
+  return ['Send ' + token, {paid:'+$100',expired:'Expired',duplicate:'Duplicate'}[result]];
+}
+function explain(r) {
+  if (!cursor && r.steps.length) return 'The buyer has seen a timeout. No recovery step has run yet.';
+  if (!r.steps.length) return r.charges.length === 0 ?
+    'No second charge, but the order is still unpaid. Avoiding work cannot pass both checks.' :
+    'Exactly one authorization paid in this execution order. Compare the other tiles before drawing a conclusion.';
+  const [actor,op,token,res] = r.steps[cursor-1];
+  if (cursor < r.steps.length && 'XY'.includes(r.path[cursor-1])) return 'Worker ' + actor + ' stopped after a durable write. The other worker can still read the slot.';
+  if (cursor === r.steps.length) {
+    if (r.charges.length === 0) return 'No second charge, but the order is still unpaid. Avoiding work cannot pass both checks.';
+    if (r.path === '11212' && $('rule').value === 'separate') return 'Worker 2 reads after the first save. It reuses B and skips its own save. Move the read back to see the second charge.';
+    if (r.charges.length === 3) return 'Three different authorizations paid for the same order. No token was used twice.';
+    if (r.charges.length > 1) return $('rule').value === 'separate' ?
+        'Both workers read an empty slot. Each saved a different token. The second write could not undo the first decision.' :
+        'Different tokens can pay for the same order even when each token is accepted only once.';
+    if ($('rule').value === 'atomic' && r.world === 'expired') return 'The first claim fixes one replacement for the order. The ledger can accept that token only once.';
+    if ($('rule').value === 'hold') return 'The original arrived on its own. Try the lost case to see the cost of waiting.';
+    return 'Exactly one authorization paid in this execution order. Compare the other tiles before drawing a conclusion.';
+  }
+  if (op === 'read') return res ? 'The stored token can be reused.' : 'The slot is empty. A read does not reserve it.';
+  if (op === 'claim') return 'The slot now holds ' + res + '. The caller must send the returned token.';
+  if (op === 'save') return 'The shared slot now holds ' + token + '. Earlier readers still have their local choices.';
+  return res === 'paid' ? 'The ledger accepts ' + token + ' once. It does not track the purchase.' : 'No additional funds moved on this step.';
+}
+function draw() {
+  const r = selected;
+  const paid = [];
+  let slot = 'Empty';
+  const lines = $('timeline');
+  lines.replaceChildren();
+  r.steps.forEach((s,i) => {
+    const [actor,op,token,result] = s;
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    const [verb,outcome] = describe(s);
+    const owner = actor === 'L' ? 'Original' : 'Worker ' + actor;
+    const halt = 'XY'.includes(r.path[i]);
+    btn.className = i >= cursor ? 'future' : i+1 === cursor ? 'selected' : '';
+    const tail = result === 'paid' ? (paid.length ? 'extra' : 'paid') : '';
+    btn.innerHTML = '<span class="stepno">0'+(i+1)+'</span><span class="actor">'+owner+'</span><span class="verb">'+verb+(halt?' + stop':'')+'</span><span class="tail '+tail+'">'+outcome+'</span>';
+    btn.onclick = () => seek(i+1);
+    li.append(btn);
+    lines.append(li);
+    if (i < cursor) {
+      if (op === 'save') slot = token;
+      if (op === 'claim') slot = result;
+      if (result === 'paid') paid.push(token);
+    }
+  });
+  if (!r.steps.length) lines.innerHTML = '<li id="empty">No operations.</li>';
+  $('charges').innerHTML = paid.map(t => '<div class="pairs"><span>Authorization '+t+'</span><b>$100.00</b></div>').join('') || '<div class="pairs muted">No charges</div>';
+  $('path').textContent = 'Path ' + (r.path || 'empty');
+  $('slot').textContent = slot;
+  $('total').textContent = money(paid.length);
+  $('verdict').textContent = cursor < r.steps.length ? 'RUNNING' : ['UNPAID','PAID ONCE','OVERPAID','OVERPAID'][paid.length];
+  $('headline').textContent = ['No charges.','One charge.','Two charges.','Three charges.'][paid.length];
+  document.documentElement.style.setProperty('--tone', paid.length > 1 ? 'var(--red)' : paid.length ? 'var(--ok)' : 'var(--ink)');
+  $('caption').textContent = explain(r);
+  $('prev').disabled = cursor === 0;
+  $('next').disabled = cursor === r.steps.length;
+  $('play').disabled = !r.steps.length;
+  $('play').textContent = timer ? 'Pause' : cursor === r.steps.length ? 'Replay' : 'Play';
+}
+function seek(n) {stop();cursor=n;draw()}
+function pick(row) {
+  selected = row;
+  Array.from($('strip').children).forEach((el,i) => el.setAttribute('aria-pressed',String(rows[i] === row)));
+  seek(row.steps.length);
+}
+function display(path) {
+  const all = DATA[$('rule').value].filter(r => r.world === $('world').value);
+  $('crash').disabled = !all.some(stopped) || all.every(stopped);
+  if (all.every(stopped)) $('crash').checked = true;
+  if (!all.some(stopped)) $('crash').checked = false;
+  rows = all.filter(r => $('crash').checked || !stopped(r));
+  $('setup').textContent = setup[$('world').value];
+  const bad = rows.filter(r => r.charges.length > 1).length;
+  const unpaid = rows.filter(r => !r.charges.length).length;
+  $('stats').textContent = rows.length + (rows.length === 1 ? ' schedule' : ' schedules');
+  $('counts').textContent = bad+' overpaid / '+(rows.length-bad-unpaid)+' paid once / '+unpaid+' unpaid';
+  $('strip').replaceChildren(...rows.map(r => {
+    const btn = document.createElement('button');
+    btn.className = tone(r.charges.length);
+    btn.textContent = r.charges.length;
+    btn.title = (r.path || 'empty') + '  ' + money(r.charges.length);
+    btn.setAttribute('aria-label',btn.title);
+    btn.onclick = () => pick(r);
+    return btn;
+  }));
+  pick(rows.find(r => r.path === path) || rows.find(r => r.charges.length > 1) ||
+       rows.find(r => !r.charges.length) || rows[0]);
+}
+function switchTo(rule,world,path) {
+  $('rule').value = rule;
+  options('world',worlds,[...new Set(DATA[rule].map(r=>r.world))]);
+  if (DATA[rule].some(r=>r.world===world)) $('world').value = world;
+  $('crash').checked = false;
+  display(path);
+}
+options('rule',rules,Object.keys(DATA));
+$('rule').onchange = () => switchTo($('rule').value,$('world').value);
+$('world').onchange = () => display();
+$('crash').onchange = () => display();
+$('serial').onclick = () => switchTo('separate','expired','11122');
+$('overlap').onclick = () => switchTo('separate','expired','121122');
+$('swap').onclick = () => switchTo('separate','expired',selected.path === '11212' ? '121122' : '11212');
+$('fix').onclick = () => switchTo('atomic','expired','1212');
+$('triple').onclick = () => switchTo('fresh','late','12L');
+$('prev').onclick = () => seek(cursor-1);
+$('next').onclick = () => seek(cursor+1);
+$('play').onclick = () => {
+  if (timer) {stop();return}
+  if (cursor === selected.steps.length) cursor=0;
+  timer=setInterval(() => {cursor++;if (cursor===selected.steps.length) stop();draw()},1050);
+  draw();
+};
+$('save').onclick = () => {
+  const a=document.createElement('a');
+  a.download='trace.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(selected,null,2)],{type:'application/json'}));
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+switchTo(Object.keys(DATA)[0],'expired',DATA.custom ? undefined : '121122');
+</script>
+</body>
+</html>

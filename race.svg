@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="404" viewBox="0 0 1120 404" role="img" aria-labelledby="title desc">
+<title id="title">One order. Two charges.</title>
+<desc id="desc">The original expired unused. Separate reads see an empty slot twice, leading to two charges. An atomic claim gives both workers the same replacement and only one charge settles.</desc>
+<rect width="1120" height="404" rx="14" fill="#f6f5f0"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#162522">
+<path d="M42 34h7l-9 24h-7zM53 34h7l-9 24h-7zM64 34h7l-9 24h-7z" fill="#162522"/>
+<text x="84" y="52" font-size="18" font-weight="bold">Elligator</text>
+<text x="1082" y="52" font-family="monospace" text-anchor="end" font-size="15" letter-spacing="1">AGENT PAYMENT FAILURES   /   SYNTHETIC REPLAY</text>
+<path d="M37 78H1083 M560 109V367" stroke="#bcc3be"/>
+<g font-size="19" font-weight="bold">
+<text x="37" y="128">Read, then save</text>
+<text x="596" y="128">Atomic claim</text>
+</g>
+<g font-size="46" font-weight="bold">
+<text x="37" y="189" fill="#b83012">$200</text><text x="596" y="189" fill="#006849">$100</text>
+</g>
+<g font-size="17" fill="#465954">
+<text x="185" y="182">Both workers read an empty slot.</text>
+<text x="742" y="182">Both workers receive token B.</text>
+</g>
+<g stroke="#c5cec8" stroke-width="2">
+<path d="M106 240H510M106 293H510M672 240H1068M672 293H1068"/>
+</g>
+<g fill="#e2e6df">
+<rect x="114" y="220" width="125" height="39" rx="5"/><rect x="114" y="273" width="125" height="39" rx="5"/>
+<rect x="259" y="220" width="116" height="39" rx="5"/><rect x="259" y="273" width="116" height="39" rx="5"/>
+<rect x="687" y="220" width="194" height="39" rx="5"/><rect x="687" y="273" width="194" height="39" rx="5"/>
+<rect x="901" y="273" width="168" height="39" rx="5"/>
+</g>
+<g fill="#d2ebde">
+<rect x="395" y="220" width="128" height="39" rx="5"/><rect x="901" y="220" width="168" height="39" rx="5"/>
+</g>
+<rect x="395" y="273" width="128" height="39" rx="5" fill="#f7d6c9"/>
+<g text-anchor="middle" font-family="monospace" font-size="16">
+<text x="65" y="246">W1</text><text x="65" y="299">W2</text>
+<text x="624" y="246">W1</text><text x="624" y="299">W2</text>
+<text x="176" y="246">1 empty</text><text x="176" y="299">2 empty</text>
+<text x="317" y="246">3 save B</text><text x="317" y="299">5 save C</text>
+<text x="459" y="246" fill="#005338">4 +$100</text><text x="459" y="299" fill="#992209">6 +$100</text>
+<text x="784" y="246">1 claim B</text><text x="784" y="299">2 reuse B</text>
+<text x="985" y="246" fill="#005338">3 +$100</text><text x="985" y="299">4 duplicate</text>
+</g>
+<g font-family="monospace" font-size="15" fill="#465954">
+<text x="37" y="363">121122   /   12 of 18 schedules overpaid</text>
+<text x="596" y="363">1212   /   0 of 6 schedules overpaid</text>
+</g></g>
+</svg>
