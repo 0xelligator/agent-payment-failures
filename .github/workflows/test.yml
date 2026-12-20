@@ -1,0 +1,28 @@
+name: Check agent-payment-failures
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run catalog and retry checks
+        run: |
+          python3 -B run_all.py
+          python3 -B run_all.py --demo
+          python3 -B run_all.py --json | python3 -B -c "import json, sys; d = json.load(sys.stdin); assert d['schema'] == 'agent-payment-failures.v1' and d['passed'] == d['count'] == 10"
+          python3 -B sqlite_check.py
+          python3 -B -m unittest discover -s tests -v
+          python3 -B -c "import subprocess, sys; r = subprocess.run([sys.executable, '-B', 'retry.py', '--policy', 'separate', '--world', 'expired', '--json'], capture_output=True, text=True); assert r.returncode == 1; subprocess.run([sys.executable, '-B', 'verify_trace.py'], input=r.stdout, text=True, check=True)"
